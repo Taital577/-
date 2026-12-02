@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Две ссылки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Базовый цвет (пока картинка не проявится) */
+            background: #050814;
+            color: #fff;
+            font-family: sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+            /* Затемняющий слой, чтобы ссылки читались на фоне */
+            body::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.4);
+                z-index: 0;
+            }
+
+        /* --- СЛОЙ С ФОНОВОЙ КАРТИНКОЙ --- */
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Картинка на самом дне */
+
+            background-image: url('../imeg/fon_stranisa.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            /* Начальное состояние: прозрачная */
+            opacity: 0;
+            /* Плавное появление */
+            animation: fadeInBg 5s ease forwards;
+            animation-delay: 0.5s; /* Задержка перед появлением */
+        }
+
+        @keyframes fadeInBg {
+            from {
+                opacity: 0;
+                transform: scale(1.05); /* Легкое приближение */
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Контейнер для ссылок */
+        .links-container {
+            display: flex;
+            gap: 40px;
+            z-index: 1; /* Ссылки поверх затемнения и фона */
+        }
+
+        /* Стили ссылок */
+        .link {
+            text-decoration: none;
+            color: #fff;
+            font-size: 1.5rem;
+            padding: 15px 30px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+            .link:hover {
+                background: rgba(255, 255, 255, 0.3);
+                border-color: #fff;
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            }
+    </style>
+</head>
+<body>
+
+    <!-- Слой для фоновой картинки (появится плавно) -->
+    <div class="bg-image"></div>
+
+    <!-- Ссылки -->
+    <div class="links-container">
+        <a href="#" class="link">ОС и С</a>
+        <a href="#" class="link">МДК 04 01</a>
+    </div>
+
+</body>
+</html>

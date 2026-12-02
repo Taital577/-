@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ночное небо</title>
+    <style>
+        /* --- СТИЛИ ДЛЯ ССЫЛКИ --- */
+        .my-link {
+            text-decoration: none; /* Убираем подчеркивание */
+            display: inline-block;
+            margin-top: 20px;
+            color: #fff; /* Цвет текста */
+            transition: all 0.4s ease; /* Плавная анимация для всех изменений */
+            cursor: pointer;
+        }
+
+            /* Стили для текста внутри ссылки (ваш h1) */
+            .my-link h1 {
+                margin: 0; /* Убираем отступы у h1, чтобы не было лишних дырок */
+                color: transparent;
+                background: linear-gradient(180deg, #ffffff 0%, #aaddff 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                filter: drop-shadow(0 0 10px rgba(180, 210, 255, 0.5));
+                transition: all 0.4s ease;
+            }
+
+            /* АНИМАЦИЯ ПРИ НАВЕДЕНИИ */
+            .my-link:hover h1 {
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 20px rgba(180, 210, 255, 1));
+                /* Убрали изменение background, чтобы не было белого квадрата */
+            }
+        * 
+        {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body 
+        {
+            background: #050814;
+            color: #fff;
+            font-family: sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* 1. ТУМАННОСТЬ */
+        #nebula-container 
+        {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .nebula-cloud 
+        {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+        }
+
+        /* 2. ЗВЕЗДЫ */
+        #sky 
+        {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+            #sky span 
+            {
+                position: absolute;
+                color: #fff;
+                border-radius: 50%;
+                text-shadow: 0 0 2px #fff, 0 0 5px #aaddff, 0 0 10px #aaddff;
+                animation: twinkle linear infinite;
+            }
+
+        @keyframes twinkle 
+        {
+            0% 
+            {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+
+            50% 
+            {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+
+            100% 
+            {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+        }
+
+        /* 3. ЛУНА */
+        #moon 
+        {
+            position: fixed;
+            bottom: -200px;
+            left: 100vw;
+            width: 1500px;
+            height: 1500px;
+            z-index: -1;
+            opacity: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+            #moon img 
+            {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                filter: drop-shadow(0 0 200px rgba(180, 210, 255, 0.8));
+            }
+
+        /* 4. ОВЕРЛЕЙ */
+        #sky-lighten 
+        {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1b2a4a;
+            z-index: -1;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Стрелка */
+        .scroll-arrow 
+        {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            width: 30px;
+            height: 30px;
+            border-left: 3px solid rgba(255, 255, 255, 0.6);
+            border-bottom: 3px solid rgba(255, 255, 255, 0.6);
+            transform: translateX(-50%) rotate(-45deg);
+            animation: bounce 2s infinite;
+            z-index: 10;
+            transition: opacity 0.3s;
+            cursor: pointer;
+        }
+
+        @keyframes bounce 
+        {
+            0%, 100% 
+            {
+                transform: translateX(-50%) translateY(0) rotate(-45deg);
+            }
+
+            50% 
+            {
+                transform: translateX(-50%) translateY(10px) rotate(-45deg);
+            }
+        }
+
+        /* Секции с текстом */
+        .section 
+        {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+            .section.visible 
+            {
+                opacity: 0.8;
+                transform: translateY(0);
+            }
+
+        h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: transparent;
+            background: linear-gradient(180deg, #ffffff 0%, #aaddff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            filter: drop-shadow(0 0 10px rgba(180, 210, 255, 0.5));
+        }
+
+        p 
+        {
+            font-size: 1.2rem;
+            max-width: 600px;
+            line-height: 1.6;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.8);
+        }
+
+        .content-wrapper 
+        {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- СТИЛИ КОМЕТ --- */
+        .meteor 
+        {
+            position: fixed;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .meteor-head 
+        {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .meteor-tail-container 
+        {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform-origin: left center;
+            z-index: 1;
+        }
+
+        .meteor-tail 
+        {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        /* Анимация пульсации хвоста */
+        @keyframes tail-pulse 
+        {
+            0% 
+            {
+                transform: translateY(-50%) rotate(var(--tail-angle, 180deg)) scaleY(1) skewX(-3deg);
+            }
+
+            100% 
+            {
+                transform: translateY(-50%) rotate(var(--tail-angle, 180deg)) scaleY(1.5) skewX(3deg);
+            }
+        }
+
+        /* Анимация полета */
+        @keyframes meteor-fly 
+        {
+            0% 
+            {
+                transform: translate(0, 0);
+                opacity: 0;
+            }
+
+            10% 
+            {
+                opacity: 1;
+            }
+
+            80% 
+            {
+                opacity: 1;
+            }
+
+            100% 
+            {
+                transform: translate(-800px, 800px);
+                opacity: 0;
+            }
+        }
+    </style>
+
+</head>
+<body>
+
+    <div id="nebula-container"></div>
+    <div id="sky"></div>
+    <div id="sky-lighten"></div>
+
+    <div id="moon">
+        <img src="imeg/Full_moon.png" alt="Луна">
+    </div>
+
+    <div class="scroll-arrow" id="arrow"></div>
+
+    <div class="content-wrapper">
+        <div class="section visible"><h1>Добро пожаловать</h1><p> </p></div>
+        <div class="section"><h1>ЖОПА</h1><p> </p></div>
+        <div class="section">
+            <h1>WW</h1>
+            <a href="yhx/stranisa.html" class="my-link"><h1>хаахахха</h1></a>
+        </div>
+
+
+    </div>
+
+    <script>
+                const sky = document.getElementById('sky');
+                for (let i = 0; i < 1500; i++) 
+                {
+                    const star = document.createElement('span');
+                    star.innerHTML = '&#9733;';
+                    star.style.left = Math.random() * 100 + 'vw';
+                    star.style.top = Math.random() * 100 + 'vh';
+                    const size = Math.random() * 5 + 0.5;
+                    star.style.fontSize = size + 'px';
+                    star.style.animationDuration = (Math.random() * 1 + 3) + 's';
+                    star.style.animationDelay = (Math.random() * 4) + 's';
+                    sky.appendChild(star);
+                }
+
+                const moon = document.getElementById('moon');
+                const arrow = document.getElementById('arrow');
+                const skyLighten = document.getElementById('sky-lighten');
+                const sections = document.querySelectorAll('.section');
+                let isAtBottom = false;
+
+                window.addEventListener('scroll', () => 
+                {
+                    const scrollY = window.scrollY;
+                    const progress = Math.min(scrollY / (window.innerHeight * 1.5), 1);
+
+                    const moonLeft = 100 - (progress * 130);
+                    const moonBottom = -200 + (progress * (window.innerHeight * 0.6 + 200));
+                    moon.style.left = moonLeft + 'vw';
+                    moon.style.bottom = moonBottom + 'px';
+                    moon.style.opacity = progress;
+
+                    skyLighten.style.opacity = progress * 0.4;
+                    arrow.style.opacity = progress > 0.1 ? '0' : '1';
+
+                    sections.forEach(sec => 
+                        {
+                        const rect = sec.getBoundingClientRect();
+                        if (rect.top < window.innerHeight * 0.75) sec.classList.add('visible');
+                    });
+
+                    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 50) 
+                    {
+                        if (!isAtBottom) { isAtBottom = true; startMeteorShower(); }
+                    } else { isAtBottom = false; }
+                });
+
+                arrow.addEventListener('click', () => 
+                {
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                });
+
+                const nebulaContainer = document.getElementById('nebula-container');
+                const nebulaColors = [
+                    'rgba(60, 120, 200, 0.6)', 'rgba(100, 80, 200, 0.5)',
+                    'rgba(40, 180, 180, 0.4)', 'rgba(200, 100, 150, 0.3)',
+                    'rgba(200, 150, 50, 0.2)', 'rgba(0, 0, 0, 0.8)'
+                ];
+                const cloudCount = Math.floor(Math.random() * 21) + 30;
+
+                for (let i = 0; i < cloudCount; i++) 
+                {
+                    const cloud = document.createElement('div');
+                    cloud.classList.add('nebula-cloud');
+                    cloud.style.left = (Math.random() * 140 - 20) + '%';
+                    cloud.style.top = (Math.random() * 140 - 20) + '%';
+                    const size = Math.random() * 50 + 20;
+                    cloud.style.width = size + 'vw';
+                    cloud.style.height = size + 'vw';
+                    cloud.style.background = `radial-gradient(circle, ${nebulaColors[Math.floor(Math.random() * nebulaColors.length)]} 0%, transparent 70%)`;
+                    cloud.style.opacity = Math.random() * 0.8 + 0.2;
+                    cloud.style.filter = `blur(${Math.random() * 40 + 40}px)`;
+                    nebulaContainer.appendChild(cloud);
+                }
+    </script>
+    <script src="effect/meteors.js"></script>
+</body>
+</html>
